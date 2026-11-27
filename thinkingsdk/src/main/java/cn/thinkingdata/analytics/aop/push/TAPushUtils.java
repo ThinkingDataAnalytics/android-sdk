@@ -145,6 +145,14 @@ public class TAPushUtils {
         }
     }
 
+    /**
+     * Parses automatic push extras and queues a click event with its receipt envelope.
+     *
+     * @param te_extras JSON extras, for example
+     *                  {@code {"#ops_receipt_properties":{"ops_task_id":"task"}}}
+     * @return true when a valid receipt has been handled, including caching before SDK
+     * initialization; false for missing or invalid receipts. This does not confirm upload.
+     */
     public static boolean trackPushClickEvent(String te_extras) {
         boolean trackSuccess = false;
         try {
@@ -157,13 +165,17 @@ public class TAPushUtils {
             } else if (obj instanceof JSONObject) {
                 ops = ( JSONObject ) obj;
             }
+            if (ops == null) return false;
+            JSONObject properties = new JSONObject();
+            properties.put("#ops_receipt_properties", ops);
             TDPluginMessage msg = new TDPluginMessage();
             msg.appId = "";
             msg.eventName = TA_PUSH_CLICK_EVENT;
-            msg.properties = ops;
+            msg.properties = properties;
             msg.from = TDPluginMessage.TD_FROM_ASM;
             msg.type = TDConstants.DataType.TRACK;
             TDPluginUtils.handlePluginMessage(msg);
+            trackSuccess = true;
         } catch (JSONException e) {
             e.printStackTrace();
         }
