@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         minSdk 14
-        consumerProguardFile 'proguard-rules.pro'
+        consumerProguardFile 'consumer-rules.pro'
     }
     buildFeatures {
         buildConfig = true // 显式启用 BuildConfig 生成（默认启用）

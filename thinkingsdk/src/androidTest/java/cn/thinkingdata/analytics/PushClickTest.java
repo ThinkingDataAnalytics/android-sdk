@@ -27,7 +27,8 @@ import java.util.Map;
 import cn.thinkingdata.analytics.aop.push.TAPushUtils;
 import cn.thinkingdata.analytics.utils.plugin.TDPluginMessage;
 import cn.thinkingdata.analytics.utils.plugin.TDPluginUtils;
-import cn.thinkingdata.core.router.plugin.MethodCall;
+import cn.thinkingdata.core.router.TRouter;
+import cn.thinkingdata.core.router.TRouterMap;
 import okhttp3.mockwebserver.MockWebServer;
 
 import static org.junit.Assert.assertEquals;
@@ -215,14 +216,14 @@ public class PushClickTest extends BaseSdkTest {
     }
 
     private static void sendOperationsEvent(int from, String eventName, JSONObject properties) {
-        MethodCall call = new MethodCall();
-        call.method = "track";
-        call.arguments.put("appId", APP_ID);
-        call.arguments.put("from", from);
-        call.arguments.put("eventName", eventName);
-        call.arguments.put("properties", properties);
-        call.arguments.put("trackDebugType", 0);
-        new ThinkingAnalyticsPlugin().onMethodCall(call);
+        TRouter.getInstance().build(TRouterMap.ANALYTIC_ROUTE_PATH)
+                .withAction("track")
+                .withObject("appId", APP_ID)
+                .withObject("from", from)
+                .withObject("eventName", eventName)
+                .withObject("properties", properties)
+                .withObject("trackDebugType", 0)
+                .navigation();
     }
 
     private static void assertReceipt(JSONObject receipt, JSONObject properties) throws Exception {

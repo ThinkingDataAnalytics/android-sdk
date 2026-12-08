@@ -13,7 +13,7 @@ android {
         versionCode 1
         versionName "1.0.0-test"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFile 'proguard-rules.pro'
+        consumerProguardFile 'consumer-rules.pro'
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = [TROUTER_MODULE_NAME: 'Analytic']

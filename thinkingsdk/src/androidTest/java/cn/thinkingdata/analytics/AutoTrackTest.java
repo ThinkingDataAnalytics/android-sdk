@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.IBinder;
+import android.widget.Button;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -26,6 +27,7 @@ import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicReference;
 
 import cn.thinkingdata.analytics.autotrack.ThinkingDataActivityLifecycleCallbacks;
+import cn.thinkingdata.analytics.aop.ThinkingDataAutoTrackHelper;
 import cn.thinkingdata.analytics.utils.TDConstants;
 
 import okhttp3.mockwebserver.MockWebServer;
@@ -122,6 +124,22 @@ public class AutoTrackTest extends BaseSdkTest {
         JSONArray events = decodeRequestBody(flushAndAssertRequest(sdk, server));
         assertNotNull(findEventByName(events, TDConstants.APP_START_EVENT_NAME));
         assertNotNull(findEventByName(events, TDConstants.APP_END_EVENT_NAME));
+    }
+
+    @Test
+    public void autoTrack_clickHook_uploadsButtonText() throws Exception {
+        TDAnalytics.enableAutoTrack(TDAnalytics.TDAutoTrackEventType.APP_CLICK);
+        runLifecycle((activity, callbacks) -> {
+            Button button = new Button(activity);
+            button.setText("R8 click");
+            ThinkingDataAutoTrackHelper.trackViewOnClick(button);
+        });
+
+        waitForTrackTasks();
+        JSONArray events = decodeRequestBody(flushAndAssertRequest(sdk, server));
+        org.json.JSONObject event = findEventByName(events, TDConstants.APP_CLICK_EVENT_NAME);
+        assertNotNull(event);
+        assertEquals("R8 click", event.getJSONObject("properties").getString(TDConstants.ELEMENT_CONTENT));
     }
 
     private interface LifecycleScript {

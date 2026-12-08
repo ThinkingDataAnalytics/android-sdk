@@ -1,3 +1,5 @@
+# SDK build rules preserve the AAR API and the bytecode hooks used by the Gradle plugin.
+# Consumer rules are shipped separately.
 # aop
 -keep class cn.thinkingdata.analytics.aop.** { *; }
 
@@ -50,7 +52,9 @@
 -dontwarn cn.thinkingdata.analytics.ThinkingAnalyticsProvider
 -keep public class cn.thinkingdata.analytics.ThinkingAnalyticsProvider { *; }
 -dontwarn cn.thinkingdata.analytics.ThinkingAnalyticsProvider.**
--keep class cn.thinkingdata.module.routes.** { *; }
+-keep class cn.thinkingdata.module.routes.AnalyticModuleRouter {
+    public static java.util.Map getRouterMap();
+}
 
 -keep public class cn.thinkingdata.analytics.TDAnalytics { *; }
 -keep public class cn.thinkingdata.analytics.TDAnalytics$TDAutoTrackEventType { *; }
@@ -77,10 +81,4 @@
 -keepclassmembers class cn.thinkingdata.analytics.data.SystemInformation {
     private final java.util.Map mDeviceInfo;
 }
-
-# ContextCompat
--keep class android.support.v4.content.ContextCompat {*;}
--keep class androidx.core.content.ContextCompat {*;}
--keep class * extends android.support.v4.content.ContextCompat {*;}
--keep class * extends androidx.core.content.ContextCompat {*;}
 
