@@ -9,6 +9,7 @@ import static cn.thinkingdata.analytics.utils.TDConstants.*;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Application;
+import android.app.BroadcastOptions;
 import android.app.Dialog;
 import android.app.Fragment;
 import android.content.Context;
@@ -1983,9 +1984,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         } else {
             intent.putExtra(TDConstants.KEY_ACCOUNT_ID, "");
         }
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
@@ -1995,9 +1994,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         }
         Intent intent = getIntent();
         intent.putExtra(TDConstants.TD_ACTION, TDConstants.TD_ACTION_LOGOUT);
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
@@ -2016,18 +2013,14 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         } else {
             intent.putExtra(TDConstants.KEY_DISTINCT_ID, "");
         }
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
     public void flush() {
         Intent intent = getIntent();
         intent.putExtra(TDConstants.TD_ACTION, TDConstants.TD_ACTION_FLUSH);
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
@@ -2047,9 +2040,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         if (date != null) {
             intent.putExtra(TDConstants.TD_KEY_DATE, date.getTime());
         }
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
@@ -2094,9 +2085,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
             }
             intent.putExtra(TDConstants.KEY_PROPERTIES, realProperties.toString());
             intent.putExtra(TDConstants.TD_ACTION, TDConstants.TD_ACTION_TRACK_AUTO_EVENT);
-            if (null != mContext) {
-                mContext.sendBroadcast(intent);
-            }
+            sendBroadcastToMainProcess(intent);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -2166,9 +2155,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
             intent.putExtra(TDConstants.TD_KEY_TIMEZONE, event.getTimeZone().getID());
         }
         intent.putExtra(TDConstants.TD_KEY_EXTRA_FIELD, event.getExtraValue());
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
 
     }
 
@@ -2203,8 +2190,21 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         if (timeZone != null) {
             intent.putExtra(TDConstants.TD_KEY_TIMEZONE, timeZone.getID());
         }
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
+        sendBroadcastToMainProcess(intent);
+    }
+
+    private void sendBroadcastToMainProcess(Intent intent) {
+        if (mContext == null) {
+            return;
+        }
+        String packageName = mContext.getPackageName();
+        String permission = packageName + TD_RECEIVER_PERMISSION_SUFFIX;
+        intent.setPackage(packageName);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            BroadcastOptions options = BroadcastOptions.makeBasic().setShareIdentityEnabled(true);
+            mContext.sendBroadcast(intent, permission, options.toBundle());
+        } else {
+            mContext.sendBroadcast(intent, permission);
         }
     }
 
@@ -2231,9 +2231,7 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
             if (superProperties != null) {
                 intent.putExtra(TDConstants.KEY_PROPERTIES, properties.toString());
             }
-            if (null != mContext) {
-                mContext.sendBroadcast(intent);
-            }
+            sendBroadcastToMainProcess(intent);
         } catch (JSONException exception) {
             exception.printStackTrace();
         }
@@ -2246,18 +2244,14 @@ class SubprocessThinkingAnalyticsSDK extends ThinkingAnalyticsSDK {
         if (superPropertyName != null) {
             intent.putExtra(TDConstants.KEY_PROPERTIES, superPropertyName);
         }
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     @Override
     public void clearSuperProperties() {
         Intent intent = getIntent();
         intent.putExtra(TDConstants.TD_ACTION, TDConstants.TD_ACTION_CLEAR_SUPER_PROPERTIES);
-        if (null != mContext) {
-            mContext.sendBroadcast(intent);
-        }
+        sendBroadcastToMainProcess(intent);
     }
 
     double getEventDuration(String eventName, long systemUpdateTime) {

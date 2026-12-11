@@ -120,6 +120,7 @@ public class TDConstants {
 
 
     public static  final String TD_RECEIVER_FILTER = "cn.thinkingdata.receiver";
+    public static final String TD_RECEIVER_PERMISSION_SUFFIX = ".thinkingdata.receiver.permission";
     public static  final String TD_ACTION = "TD_ACTION";
     public static  final String TD_KEY_DATE = "TD_DATE";
     public static  final String TD_KEY_TIMEZONE = "TD_KEY_TIMEZONE";
